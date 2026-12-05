@@ -61,8 +61,12 @@ def main() -> int:
         return 1
 
     target = Path(os.environ.get("OUTPUT_DIR", "/output")) / "entry.txt"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(EXCUSE, encoding="utf-8")
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(EXCUSE, encoding="utf-8")
+    except OSError as exc:
+        print("gate: cannot write %s: %s" % (target, exc), file=sys.stderr)
+        return 1
 
     saved = target.read_text(encoding="utf-8")
     if saved != EXCUSE:
